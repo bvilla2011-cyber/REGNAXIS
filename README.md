@@ -41,3 +41,5 @@ El multijugador online requiere un backend con autoridad de sala y validación d
 ### Verificación y límites
 
 `npm test` (37 pruebas) cubre presidencia, elecciones, leyes, acontecimientos, guardado, mundo vivo, economía, anexión, UE, comercio, IA, investigación, entrenamiento, marina, editor, scripts, repeticiones y turnos locales. La cartografía Natural Earth y los indicadores sintéticos se distinguen en pantalla. No se han importado cifras oficiales 2026 ni escenarios históricos con fronteras contrastadas. La ocupación cambia puntos dentro de cada país, pero el contorno visual sigue basado en países; los cercos poligonales, worker de simulación, salas privadas y equivalencia mecánica completa permanecen pendientes.
+
+https://bvilla2011-cyber.github.io/REGNAXIS/
