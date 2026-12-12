@@ -1,8 +1,8 @@
 // Guardado local por ranuras. Redondea decimales y comprime con gzip cuando el
 // navegador lo permite, para que varias partidas largas quepan en localStorage.
-import {saveSnapshot} from './timeline.js?u4';
-import {validate} from '../sim/world.js?u2';
-import {ensureGovernments} from '../sim/government.js?u5';
+import {saveSnapshot} from './timeline.js?u7';
+import {validate} from '../sim/world.js?u7';
+import {ensureGovernments} from '../sim/government.js?u7';
 
 export const SLOTS=Object.freeze({auto:'Autoguardado',manual:'Partida guardada',quick:'Guardado rápido'});
 const KEY=slot=>`regnaxis-slot-${slot}`;

@@ -1,6 +1,6 @@
-import {clamp,recalculate} from './world.js?u2';
-import {DEFAULT_BUDGET,BUDGET_KEYS} from '../data/politicsData.js?u5';
-import {foesOf} from './diplomacy.js?u2';
+import {clamp,recalculate} from './world.js?u7';
+import {DEFAULT_BUDGET,BUDGET_KEYS} from '../data/politicsData.js?u7';
+import {foesOf} from './diplomacy.js?u7';
 
 // Modelo macro diario: presupuesto por partidas, deuda con intereses, crecimiento,
 // desempleo (Okun) e inflación. Las leyes, ministros y acontecimientos entran por gov.fx.

@@ -2,12 +2,12 @@
 // esperan en una bandeja con plazo en días de juego y, si vencen, se aplica la
 // opción por defecto. Los países de la IA reciben los mismos acontecimientos y
 // los resuelven solos, lo que mantiene vivo al resto del mundo.
-import {clamp,rand,pick,hashId} from './rng.js?u5';
-import {EVENT_TEMPLATES,COMPANY_A,COMPANY_B,LEVELS} from '../data/eventTemplates.js?u5';
-import {INDICATOR_LABELS,PORTFOLIOS,LAWS,addMod,refreshFx,partyById,parliamentSupport,proposeLaw,enactLaw,pactDemand,proposePact,callSnapElection,setCampaignFocus,declareEmergency,requestBailout,censureMotion,resolveCensureAgainstHuman,censureThreat,formGovernment,personName} from './government.js?u5';
-import {relation,peace,foesOf,peekRelation} from './diplomacy.js?u2';
-import {openTradeRoute} from './trade.js?u2';
-import {recalculate} from './world.js?u2';
+import {clamp,rand,pick,hashId} from './rng.js?u7';
+import {EVENT_TEMPLATES,COMPANY_A,COMPANY_B,LEVELS} from '../data/eventTemplates.js?u7';
+import {INDICATOR_LABELS,PORTFOLIOS,LAWS,addMod,refreshFx,partyById,parliamentSupport,proposeLaw,enactLaw,pactDemand,proposePact,callSnapElection,setCampaignFocus,declareEmergency,requestBailout,censureMotion,resolveCensureAgainstHuman,censureThreat,formGovernment,personName} from './government.js?u7';
+import {relation,peace,foesOf,peekRelation} from './diplomacy.js?u7';
+import {openTradeRoute} from './trade.js?u7';
+import {recalculate} from './world.js?u7';
 
 export const TEMPLATES=new Map(EVENT_TEMPLATES.map(t=>[t.id,t]));
 const IMMEDIATE_IND=new Set(['popularity','trust','corr','qol','sec','ineq','unions','business','protest']);

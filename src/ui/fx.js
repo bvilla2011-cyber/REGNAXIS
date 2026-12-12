@@ -72,3 +72,6 @@ export function icon(ctx,name,x,y,size=20,color='#fff',lw=2){
   }
   ctx.restore();
 }
+
+// Forma con esquinas cortadas (arriba-izquierda y abajo-derecha), estilo HUD de juego.
+export function cham(ctx,x,y,w,h,c=10){c=Math.max(0,Math.min(c,w/3,h/3));ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-c);ctx.lineTo(x+w-c,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+c);ctx.closePath();}

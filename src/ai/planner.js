@@ -2,12 +2,12 @@
 // ideología, régimen, líder y estabilidad; evalúa amenazas, oportunidades,
 // reivindicaciones, alianzas, sanciones y paz. Todas las decisiones quedan en
 // world.aiLog con sus razones principales.
-import {relation,treaty,foesOf,peekRelation} from '../sim/diplomacy.js?u2';
-import {order,recruit,queueRecruit,quote} from '../sim/army.js?u2';
-import {sameBloc} from '../data/blocs.js?u2';
-import {rand,hashId,clamp} from '../sim/rng.js?u5';
-import {pushEvent} from '../sim/events.js?u5';
-import {peace} from '../sim/diplomacy.js?u2';
+import {relation,treaty,foesOf,peekRelation} from '../sim/diplomacy.js?u7';
+import {order,recruit,queueRecruit,quote} from '../sim/army.js?u7';
+import {sameBloc} from '../data/blocs.js?u7';
+import {rand,hashId,clamp} from '../sim/rng.js?u7';
+import {pushEvent} from '../sim/events.js?u7';
+import {peace} from '../sim/diplomacy.js?u7';
 
 const PACTS=['nonAggression','truce','alliance','defense','trade','militaryAccess'];
 export function humanControlled(world,id){if(id!==world.player&&!world.humans?.includes(id))return false;const h=world.countries[id]?.gov?.human;return !h||h.role==='president';}

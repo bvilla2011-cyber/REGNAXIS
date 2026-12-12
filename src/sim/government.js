@@ -1,9 +1,9 @@
 // Política interior de cada país: partidos, parlamento, gobierno, leyes,
 // indicadores sociales y elecciones. Funciona para el jugador (cada día) y para
 // la IA (cada 30 días, con el mismo modelo) dentro de la misma línea temporal.
-import {clamp,rand,pick,hashId} from './rng.js?u5';
-import {foesOf} from './diplomacy.js?u2';
-import {AUTOCRACIES,HYBRID,FAMILIES,PARTY_PREFIX,FIRST_NAMES,LAST_NAMES,PORTFOLIOS,LAWS,DEFAULT_BUDGET,BUDGET_KEYS} from '../data/politicsData.js?u5';
+import {clamp,rand,pick,hashId} from './rng.js?u7';
+import {foesOf} from './diplomacy.js?u7';
+import {AUTOCRACIES,HYBRID,FAMILIES,PARTY_PREFIX,FIRST_NAMES,LAST_NAMES,PORTFOLIOS,LAWS,DEFAULT_BUDGET,BUDGET_KEYS} from '../data/politicsData.js?u7';
 
 export const TERM_DAYS=1461,CAMPAIGN_DAYS=45,LAW_DEBATE_DAYS=14,CENSURE_DAYS=10;
 const IND_KEYS=['popularity','trust','corr','qol','sec','ineq','unions','business','protest'];

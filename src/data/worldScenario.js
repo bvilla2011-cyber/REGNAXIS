@@ -1,10 +1,10 @@
-import {initializeBlocs} from './blocs.js?u2';
+import {initializeBlocs} from './blocs.js?u7';
 import atlas from './world-countries.json?map-v2' with {type:'json'};
-import {createWorld} from '../sim/world.js?u2';
-import {recordFrame} from '../core/timeline.js?u2';
-import {initializePolitics} from '../sim/politics.js?u2';
-import {initAllGovernments} from '../sim/government.js?u5';
-import {DEFAULT_BUDGET} from './politicsData.js?u5';
+import {createWorld} from '../sim/world.js?u7';
+import {recordFrame} from '../core/timeline.js?u7';
+import {initializePolitics} from '../sim/politics.js?u7';
+import {initAllGovernments} from '../sim/government.js?u7';
+import {DEFAULT_BUDGET} from './politicsData.js?u7';
 
 export const countries=atlas.filter(country=>country.id!=='010');
 export const byId=new Map(countries.map(country=>[country.id,country]));

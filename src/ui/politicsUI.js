@@ -1,9 +1,9 @@
 // Paneles Canvas del sistema presidencial: gobierno, gabinete, leyes, parlamento,
 // elecciones, tarjeta de acontecimientos y elección de partido.
-import {INDICATOR_LABELS,REGIME_LABELS,PORTFOLIOS,LAWS,parliamentSupport,partyById,lawVotes,proposeLaw,replaceMinister,proposePact,pactDemand,negotiate,declareEmergency,callSnapElection,censureMotion,requestBailout,setCampaignFocus,campaignRally,CAMPAIGN_FOCUS,canCommand,setupHuman,personName,TERM_DAYS} from '../sim/government.js?u5';
-import {FAMILIES} from '../data/politicsData.js?u5';
-import {rr} from './fx.js?u6';
-import {resolveEvent,TEMPLATES} from '../sim/events.js?u5';
+import {INDICATOR_LABELS,REGIME_LABELS,PORTFOLIOS,LAWS,parliamentSupport,partyById,lawVotes,proposeLaw,replaceMinister,proposePact,pactDemand,negotiate,declareEmergency,callSnapElection,censureMotion,requestBailout,setCampaignFocus,campaignRally,CAMPAIGN_FOCUS,canCommand,setupHuman,personName,TERM_DAYS} from '../sim/government.js?u7';
+import {FAMILIES} from '../data/politicsData.js?u7';
+import {rr,icon,alpha,ease} from './fx.js?u7';
+import {resolveEvent,TEMPLATES} from '../sim/events.js?u7';
 
 export function createPoliticsUI(api){
   const {ctx,text,panel,button,C,notify,hit}=api;const ui={tab:'summary',lawPage:0,party:null,cand:{},collapsed:false,eventIndex:0,result:null,resultUntil:0,setup:null};
@@ -71,18 +71,23 @@ export function createPoliticsUI(api){
   }
 
   // ---- Tarjeta de acontecimientos: no modal, plegable, con plazo ----
+  const CAT_ICON={Personal:'user','Economía':'coin','Política':'gov',Parlamento:'gov',Seguridad:'shield',Defensa:'shield',Guerra:'swords',Internacional:'globe',Social:'party',Sanidad:'heart',Desastre:'alert',Elecciones:'flag','Campaña':'flag',Partido:'party',Territorio:'flag'};
+  function chips(hint,x,y,maxX){let cx=x;for(const raw of String(hint??'').split(/\s{2,}/).filter(Boolean)){const t=raw.trim(),col=t.startsWith('▲')?C.cyan:t.startsWith('▼')||t.startsWith('⚠')?C.red:C.gold;ctx.font='700 10px Oxanium,system-ui';const w=ctx.measureText(t).width+14;if(cx+w>maxX)break;rr(ctx,cx,y,w,17,8.5);ctx.fillStyle=alpha(col,.16);ctx.fill();ctx.strokeStyle=alpha(col,.5);ctx.lineWidth=1;ctx.stroke();text(t,cx+7,y+12.5,10,col,700);cx+=w+6;}}
   function drawEventCard(world,now){
-    const g=world.player&&world.countries[world.player]?.gov;if(!g)return;const inbox=g.inbox??[];
-    if(ui.result&&now<ui.resultUntil){const r=ui.result,lines=r.results.slice(0,6);const h=96+lines.length*18;panel(14,110,440,h,C.cyan,.97);text('DECISIÓN TOMADA',30,136,11,C.cyan,700);text(r.title.slice(0,40),30,158,16,C.white,700);text(`→ ${r.choice}`.slice(0,58),30,180,12,C.gold,700);lines.forEach((l,i)=>text(`• ${l}`.slice(0,64),30,204+i*18,12,C.muted));button('✕',408,118,38,30,()=>{ui.result=null;},C.violet);return;}
-    if(!inbox.length)return;ui.eventIndex%=inbox.length;const ev=inbox[ui.eventIndex],tpl=TEMPLATES.get(ev.tpl),accent=ev.severity==='critical'?C.red:ev.severity==='minor'?C.cyan:C.gold;
-    if(ui.collapsed){panel(14,110,300,44,accent,.96);text(`◆ ${inbox.length} DECISIÓN${inbox.length>1?'ES':''} PENDIENTE${inbox.length>1?'S':''}`,28,138,12,C.white,700);hit({x:14,y:110,w:300,h:44,fn:()=>{ui.collapsed=false;}});return;}
-    const opts=ev.options,h=170+opts.length*50;panel(14,110,440,h,accent,.97);
-    text(`${ev.cat.toUpperCase()}${ev.severity==='critical'?' · URGENTE':''}`,30,134,10,accent,700);if(inbox.length>1)text(`${ui.eventIndex+1}/${inbox.length}`,322,134,10,C.muted,700);
-    button('—',366,116,36,26,()=>{ui.collapsed=true;},C.violet);if(inbox.length>1)button('▶',408,116,36,26,()=>{ui.eventIndex++;},C.violet);
-    text(ev.title.slice(0,38),30,160,18,C.white,700);const used=wrap(ev.text,30,184,404,13,C.muted,17,4);
-    const oy=Math.max(232,184+used+4);opts.forEach((o,i)=>{const y=oy+i*50;if(o.available){button(o.label.slice(0,46),28,y,412,44,()=>{try{ui.result=resolveEvent(world,world.player,ev.uid,i);ui.resultUntil=performance.now()+8000;}catch(e){notify(e.message);}},i%2?C.violet:C.cyan);text(o.hint,42,y+38,9,C.muted,700);}else{panel(28,y,412,44,'#56607a',.6);text(`${o.label.slice(0,40)} · no disponible`,42,y+27,12,'#7d879c',700);}});
-    const left=ev.deadline-world.day,fb=tpl.fallback>=0?tpl.options[tpl.fallback]?.label:'la última opción';text(`Quedan ${left} días · si no decides: ${fb}`.slice(0,64),30,oy+opts.length*50+14,10,left<6?C.red:C.muted,700);
+    const g=world.player&&world.countries[world.player]?.gov;if(!g)return;const inbox=g.inbox??[];const X=14,Y=110,WD=470;
+    if(ui.result&&now<ui.resultUntil){const r=ui.result,lines=r.results.slice(0,6),h=118+lines.length*22,k=Math.min(1,(ui.resultUntil-now)/8000);panel(X,Y,WD,h,C.cyan,.97);ctx.fillStyle=alpha(C.cyan,.18);ctx.beginPath();ctx.arc(X+34,Y+36,18,0,7);ctx.fill();icon(ctx,'check',X+34,Y+36,20,C.cyan,2.6);text('DECISIÓN TOMADA',X+62,Y+30,10,C.cyan,700);text(r.title.slice(0,40),X+62,Y+50,16,C.white,700);ctx.font='700 12px Oxanium,system-ui';const cw=Math.min(WD-40,ctx.measureText(r.choice).width+24);rr(ctx,X+20,Y+66,cw,24,12);ctx.fillStyle=alpha(C.gold,.16);ctx.fill();text(r.choice.slice(0,56),X+32,Y+82,12,C.gold,700);lines.forEach((l,i)=>{const bad=/-\d|baja|cae|pierde|▼/i.test(l),col=bad?C.red:C.cyan;ctx.fillStyle=col;ctx.beginPath();ctx.arc(X+28,Y+112+i*22,3,0,7);ctx.fill();text(String(l).slice(0,62),X+40,Y+116+i*22,12,C.muted);});ctx.fillStyle=alpha(C.cyan,.6);ctx.fillRect(X+10,Y+h-4,(WD-20)*k,2);button('✕',X+WD-46,Y+12,34,30,()=>{ui.result=null;},C.violet);return;}
+    if(!inbox.length)return;ui.eventIndex%=inbox.length;const ev=inbox[ui.eventIndex],tpl=TEMPLATES.get(ev.tpl),crit=ev.severity==='critical',accent=crit?C.red:ev.severity==='minor'?C.cyan:C.gold,left=ev.deadline-world.day,total=Math.max(1,ev.deadline-(ev.created??world.day));
+    if(ui.collapsed){const p=.5+.5*Math.sin(now/260);panel(X,Y,316,52,accent,.96);ctx.fillStyle=alpha(accent,.15+.15*p);ctx.beginPath();ctx.arc(X+30,Y+26,17,0,7);ctx.fill();ctx.save();ctx.translate(X+30,Y+26);ctx.rotate(Math.sin(now/90)*.18*p);icon(ctx,'bell',0,0,18,accent);ctx.restore();text(`${inbox.length} DECISIÓN${inbox.length>1?'ES':''} PENDIENTE${inbox.length>1?'S':''}`,X+56,Y+24,13,C.white,700);text(`Toca para abrir · quedan ${left} días`,X+56,Y+41,10.5,left<6?C.red:C.muted);hit({x:X,y:Y,w:316,h:52,fn:()=>{ui.collapsed=false;}});return;}
+    const opts=ev.options;ctx.font='600 13px "Space Grotesk",system-ui';let lines=0,cur='';for(const w of String(ev.text).split(/\s+/)){const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>WD-44&&cur){lines++;cur=w;}else cur=t;}if(cur)lines++;lines=Math.min(4,lines);const oy=Y+116+lines*18,h=oy-Y+opts.length*62+42;panel(X,Y,WD,h,accent,.97);
+    ctx.fillStyle=alpha(accent,.18);ctx.beginPath();ctx.arc(X+36,Y+38,20,0,7);ctx.fill();icon(ctx,CAT_ICON[ev.cat]??'bell',X+36,Y+38,20,accent);text(ev.cat.toUpperCase(),X+64,Y+33,10,accent,700);if(crit){const p=.5+.5*Math.sin(now/180);rr(ctx,X+64+ev.cat.length*7.6+8,Y+20,74,19,9.5);ctx.fillStyle=alpha(C.red,.25+.3*p);ctx.fill();text('URGENTE',X+64+ev.cat.length*7.6+19,Y+34,10,C.white,700);}
+    if(inbox.length>1){inbox.forEach((_,i)=>{ctx.fillStyle=i===ui.eventIndex?accent:'#ffffff30';rr(ctx,X+64+i*12,Y+44,i===ui.eventIndex?9:6,5,2.5);ctx.fill();});}
+    const rx=X+WD-38,ry=Y+38,fr=Math.max(0,Math.min(1,left/total));ctx.strokeStyle='#ffffff1c';ctx.lineWidth=4;ctx.beginPath();ctx.arc(rx,ry,18,0,7);ctx.stroke();ctx.strokeStyle=left<6?C.red:accent;ctx.lineCap='round';ctx.beginPath();ctx.arc(rx,ry,18,-Math.PI/2,-Math.PI/2+Math.PI*2*fr);ctx.stroke();ctx.lineCap='butt';text(String(left),rx,ry+3,13,C.white,700,'center');text('DÍAS',rx,ry+33,8,C.muted,700,'center');
+    button('—',X+WD-112,Y+22,30,28,()=>{ui.collapsed=true;},C.violet);if(inbox.length>1)button('▶',X+WD-148,Y+22,30,28,()=>{ui.eventIndex++;},C.violet);
+    text(ev.title.slice(0,40),X+22,Y+92,19,C.white,700);wrap(ev.text,X+22,Y+114,WD-44,13,C.muted,18,4);
+    opts.forEach((o,i)=>{const y=oy+i*62,letter='ABCDE'[i];if(o.available){const col=o.hint?.includes('⚠')?C.red:i%2?C.violet:C.cyan;button('',X+16,y,WD-32,54,()=>{try{ui.result=resolveEvent(world,world.player,ev.uid,i);ui.resultUntil=performance.now()+8000;}catch(e){notify(e.message);}},col,{icon:false});ctx.fillStyle=alpha(col,.2);ctx.beginPath();ctx.arc(X+40,y+27,14,0,7);ctx.fill();text(letter,X+40,y+32,14,col,700,'center');text(o.label.slice(0,46),X+64,y+23,13,C.white,700);chips(o.hint,X+64,y+31,X+WD-28);}else{panel(X+16,y,WD-32,54,'#56607a',.55);icon(ctx,'close',X+40,y+27,14,'#7d879c');text(o.label.slice(0,44),X+64,y+24,13,'#8590a6',700);text('No disponible ahora',X+64,y+42,10,'#7d879c',600);}});
+    const fb=tpl.fallback>=0?tpl.options[tpl.fallback]?.label:'la última opción',fy=oy+opts.length*62+16;icon(ctx,'calendar',X+28,fy-4,13,left<6?C.red:C.muted);text(`Si no decides en ${left} días: ${fb}`.slice(0,66),X+42,fy,10.5,left<6?C.red:C.muted,700);
   }
+
 
   // ---- Elección de partido al empezar ----
   function startSetup(world,id){const g=world.countries[id].gov;ui.setup={id,party:g.leaderParty,found:false,family:'center',name:'',leader:personName(world),start:'power'};}
