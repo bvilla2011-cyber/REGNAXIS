@@ -1,5 +1,7 @@
 # REGNAXIS
 
+> **▶ Jugar ahora:** https://bvilla2011-cyber.github.io/REGNAXIS/
+
 Gran estrategia geopolítica original de UniFormer Studio. Estado: prototipo técnico; aún no representa el producto completo descrito en [GDD](docs/GDD.md). Todo el HUD y los menús se dibujan en Canvas. El mapa procede de Natural Earth 1:50m y ofrece 240 países y territorios seleccionables, más la Antártida como referencia visual.
 
 ```sh
