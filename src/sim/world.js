@@ -13,8 +13,8 @@ export function recalculate(world){for(const country of Object.values(world.coun
   for(const cell of Object.values(world.cells))world.countries[cell.controller].territory+=cell.area??1;
   for(const point of world.points){const country=world.countries[point.controller??world.cells[point.cell].controller];country.gdp+=point.gdp*(point.productivity??1);country.population+=point.population;}return world;}
 export function ranking(world){recalculate(world);const total=Object.values(world.countries).reduce((sum,c)=>sum+c.gdp,0);return Object.entries(world.countries).map(([id,c])=>({id,gdp:c.gdp,share:total?c.gdp/total:0})).sort((a,b)=>b.share-a.share||a.id.localeCompare(b.id));}
-export function victory(world,mode='casual'){const ranks=ranking(world),cs=Object.values(world.countries),pop=cs.reduce((s,c)=>s+c.population,0),land=cs.reduce((s,c)=>s+c.territory,0),power=world.armies.reduce((s,a)=>s+a.strength*(a.equipment??1),0);
-  for(const row of ranks){const c=world.countries[row.id],p=world.armies.filter(a=>a.country===row.id).reduce((s,a)=>s+a.strength*(a.equipment??1),0);
+export function victory(world,mode='casual'){const ranks=ranking(world),cs=Object.values(world.countries),pop=cs.reduce((s,c)=>s+c.population,0),land=cs.reduce((s,c)=>s+c.territory,0),by=new Map();let power=0;for(const a of world.armies){const v=a.strength*(a.equipment??1);power+=v;by.set(a.country,(by.get(a.country)??0)+v);}
+  for(const row of ranks){const c=world.countries[row.id],p=by.get(row.id)??0;
     const score=mode==='hardcore'?.5*row.share+.2*c.population/Math.max(pop,1)+.2*p/Math.max(power,1)+.1*c.territory/Math.max(land,1):row.share;
     world.streak[row.id]=score>world.rules.victoryShare?(world.streak[row.id]??0)+1:0;
     if(world.streak[row.id]>=(mode==='hardcore'?world.rules.hardcoreHoldDays:world.rules.victoryHoldDays))world.winner=row.id;

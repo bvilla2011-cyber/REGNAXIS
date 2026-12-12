@@ -10,3 +10,8 @@
 - El editor usa portapapeles y datos JSON, nunca `eval` ni scripts JavaScript arbitrarios; las acciones permitidas tienen límites.
 - No se publican salas online de solo cliente con contraseñas almacenadas públicamente. Requieren validación de servidor y un proyecto Appwrite separado; el transporte local se entrega operativo.
 - Los escenarios de 1914, 1939, 1962 y 1990 no se fabrican con fronteras actuales, porque serían históricamente falsos. Se mantienen pendientes de cartografía y fuentes verificadas.
+- La política interior usa el mismo modelo para jugador e IA: el jugador cada día, la IA cada 30 días. Así los países de la IA celebran elecciones, cambian de gobierno o sufren golpes sin coste por fotograma.
+- Los acontecimientos no pausan el tiempo: esperan en una bandeja con plazo en días de juego. Solo los urgentes pausan (ajustable) y los normales bajan la velocidad a 1×.
+- El régimen inicial de cada país sigue una clasificación aproximada inspirada en índices públicos de democracia, en vez de una semilla arbitraria. Es una simplificación y está marcada como tal.
+- Partidos, políticos y empresas son nombres generados; no representan formaciones ni personas reales.
+- Perder unas elecciones no termina la partida: el jugador pasa a la oposición (sin control del ejército ni del presupuesto) o se retira y observa.
