@@ -3,7 +3,8 @@
 // reivindicaciones, alianzas, sanciones y paz. Todas las decisiones quedan en
 // world.aiLog con sus razones principales.
 import {relation,treaty,foesOf,peekRelation} from '../sim/diplomacy.js?u7';
-import {order,recruit,queueRecruit,quote} from '../sim/army.js?u7';
+import {order,recruit,queueRecruit,quote,march} from '../sim/army.js?u7';
+import {troops,inTraining,manpowerCap,upkeepPerK,recruitCostPerK,recruitTroops,garrison,qualityTarget} from '../sim/military.js?u7';
 import {sameBloc} from '../data/blocs.js?u7';
 import {rand,hashId,clamp} from '../sim/rng.js?u7';
 import {pushEvent} from '../sim/events.js?u7';
@@ -25,35 +26,35 @@ function alliesPower(world,foe){return (getCache(world).allies.get(foe)??[]).red
 
 export function planAI(world,id){
   const country=world.countries[id];if(!country)return null;const me=personality(world,id);
-  const armies=world.armies.filter(a=>a.country===id),idle=armies.filter(a=>a.strength>25&&!a.order);
+  const armies=world.armies.filter(a=>a.country===id),idle=armies.filter(a=>a.strength>.3&&!a.order);
   const owned=Object.entries(world.cells).filter(([,cell])=>cell.controller===id);
   if(!owned.length)return null;
   const wars=warsOf(world,id);
-  if(!idle.length&&!wars.length)return {country:id,action:country.treasury>150?'recruit':'rebuild',target:owned[0][0],reasons:['Defensa insuficiente',`Tesoro ${country.treasury.toFixed(0)}`]};
+  if(!idle.length&&!wars.length)return {country:id,action:country.treasury>country.gdp*.01?'recruit':'rebuild',target:owned[0][0],reasons:['Defensa insuficiente',`Tesoro ${country.treasury.toFixed(0)}`]};
   // Guerra en curso: presionar el frente más débil o recuperar territorio propio.
   if(wars.length&&idle.length){let best=null;for(const army of idle)for(const target of world.cells[army.cell].neighbors){const owner=world.cells[target].controller;if(!wars.some(w=>w.foe===owner))continue;const defense=cellPower(world,owner,target),claim=world.cells[target].native===id?40:0;const score=army.strength*(army.equipment??1)-defense*1.1+claim;if(!best||score>best.score)best={army,target,score,owner,defense};}
-    if(best&&best.score>-20)return {country:id,action:'expand',army:best.army.id,target:best.target,score:best.score,reasons:[`Guerra con ${world.countries[best.owner].name}`,`Defensa del frente ${best.defense.toFixed(0)}`,world.cells[best.target].native===id?'Recuperar territorio propio':'Ofensiva']};}
+    if(best&&best.score>-best.defense*.2)return {country:id,action:'expand',army:best.army.id,target:best.target,score:best.score,reasons:[`Guerra con ${world.countries[best.owner].name}`,`Defensa del frente ${best.defense.toFixed(0)}`,world.cells[best.target].native===id?'Recuperar territorio propio':'Ofensiva']};}
   // Expansión: requiere enemistad, superioridad clara y una personalidad dispuesta.
   const options=[];
-  if(!wars.length&&country.treasury>120)for(const army of idle)for(const target of world.cells[army.cell].neighbors){
+  if(!wars.length&&country.treasury>country.gdp*.005)for(const army of idle)for(const target of world.cells[army.cell].neighbors){
     const foe=world.cells[target].controller;if(foe===id)continue;const pair=peekRelation(world,id,foe),claim=world.cells[target].native===id;
     const pacts=pair.treaties.some(t=>PACTS.includes(t.type));const limit=world.rules.aiMinRelationForWar+(claim?18:0);
     if(sameBloc(id,foe)||pacts||pair.value>=limit)continue;
-    const field=idle.filter(a=>a.cell===army.cell).reduce((s,a)=>s+a.strength*(a.equipment??1),0),distracted=foesOf(world,foe).length?.6:1,defense=(cellPower(world,foe,target)+alliesPower(world,foe))*distracted;
-    if(field<=defense*(1.5-me.aggression*.6)+15)continue;
+    const field=idle.filter(a=>a.cell===army.cell).reduce((s,a)=>s+a.strength*(a.equipment??1),0),distracted=foesOf(world,foe).length?.6:1,defense=(cellPower(world,foe,target)+garrison(world,target)+alliesPower(world,foe))*distracted;
+    if(field<=defense*(1.5-me.aggression*.6)+.5)continue;
     const prize=world.points.filter(p=>p.cell===target).reduce((sum,p)=>sum+p.gdp,0);
-    const score=prize*.06+(claim?25:0)+me.aggression*22+(field-defense)*.05-pair.value*.3-(foe===world.player?10:0)-(100-(country.standing??100))*.1;
+    const score=Math.min(12,prize/Math.max(country.gdp,1)*25)+(claim?25:0)+me.aggression*18+clamp((field-defense)/Math.max(defense,1),-2,4)*2.5-pair.value*.3-(foe===world.player?10:0)-(100-(country.standing??100))*.1;
     options.push({army,target,foe,prize,defense,score,relation:pair.value,claim});
   }
   options.sort((a,b)=>b.score-a.score);
   if(options[0]?.score>world.rules.aiWarThreshold){const best=options[0];return {country:id,action:'expand',army:best.army.id,target:best.target,score:best.score,reasons:[best.claim?`Reivindica ${world.countries[world.cells[best.target].native]?.name??'territorio'}`:`Disputa fronteriza: relación ${best.relation.toFixed(0)}`,`PIB ${best.prize.toFixed(0)} frente a defensa ${best.defense.toFixed(0)}`,`Agresividad ${(me.aggression*100).toFixed(0)} %`]};}
   const target=owned[0][0];const neighbors=[...new Set(owned.flatMap(([,cell])=>cell.neighbors.map(n=>world.cells[n].controller)))].filter(o=>o!==id);
-  const friendly=neighbors.find(o=>{const p=peekRelation(world,id,o);return !p.atWar&&p.value>=55&&!p.treaties.some(t=>t.type==='trade')&&country.treasury>60;});
-  return {country:id,action:country.treasury<100?'rebuild':'cooperate',target:friendly?owned.find(([,cell])=>cell.neighbors.some(n=>world.cells[n].controller===friendly))?.[0]??target:target,partner:friendly,reasons:[`Tesoro ${country.treasury.toFixed(0)}`,'Sin ataque justificado; priorizar estabilidad']};
+  const friendly=neighbors.find(o=>{const p=peekRelation(world,id,o);return !p.atWar&&p.value>=55&&!p.treaties.some(t=>t.type==='trade')&&country.treasury>country.gdp*.003;});
+  return {country:id,action:country.treasury<country.gdp*.005?'rebuild':'cooperate',target:friendly?owned.find(([,cell])=>cell.neighbors.some(n=>world.cells[n].controller===friendly))?.[0]??target:target,partner:friendly,reasons:[`Tesoro ${country.treasury.toFixed(0)}`,'Sin ataque justificado; priorizar estabilidad']};
 }
 
 function desiredPower(world,id){const c=world.countries[id],me=personality(world,id);let threat=0;for(const [,cell] of Object.entries(world.cells))if(cell.controller===id)for(const n of cell.neighbors){const o=world.cells[n].controller;if(o===id)continue;const p=peekRelation(world,id,o);if(p.atWar||p.value<40)threat=Math.max(threat,power(world,o));}const sustainable=c.budget.military*c.gdp/Math.max(world.rules.maintenanceRate*365,1e-6);return Math.min(100+c.gdp*.45*(.6+me.aggression)+threat*.4,Math.max(100,sustainable*1.15));}
-function recruitPlan(world,id){const c=world.countries[id],have=power(world,id)+(c.training?.length??0)*100;if(have>=desiredPower(world,id))return;const cell=Object.keys(world.cells).find(k=>world.cells[k].controller===id&&k===id)??Object.keys(world.cells).find(k=>world.cells[k].controller===id);if(!cell)return;const type=c.gdp>700&&c.treasury>1600?'armor':c.gdp>350&&c.treasury>700?'motorized':'infantry';const price=quote(world,id,type).total;if(c.treasury<price*1.3+Math.max(80,c.gdp*.3))return;try{queueRecruit(world,id,type,cell);}catch{}}
+function recruitPlan(world,id){const c=world.countries[id],me=personality(world,id),have=troops(world,id)+inTraining(c),wars=warsOf(world,id).length;let threat=0;for(const [,cell] of Object.entries(world.cells))if(cell.controller===id)for(const n of cell.neighbors){const o=world.cells[n].controller;if(o===id)continue;const p=peekRelation(world,id,o);if(p.atWar||p.value<35)threat=Math.max(threat,troops(world,o)*.35);}const sustain=(c.budget?.military??.02)*c.gdp*.45/Math.max(upkeepPerK(c),1e-9),base=Math.max(c.baseTroops??0,.5),target=Math.min(manpowerCap(c)*.9,sustain,Math.max(base*(1+me.aggression*.05+(wars?.3:0)),Math.min(threat,base*1.3)));if(have>=target||qualityTarget(world,id,have+1)<.55)return;const cell=Object.keys(world.cells).find(k=>world.cells[k].controller===id&&k===id)??Object.keys(world.cells).find(k=>world.cells[k].controller===id);if(!cell)return;const k=Math.max(.5,Math.min(target-have,have*.05+1)),cost=k*recruitCostPerK(world,id);if(c.treasury<cost*1.5+c.gdp*.005)return;try{recruitTroops(world,id,k,cell);}catch{}}
 
 function considerPeace(world,id){for(const {foe,pair} of warsOf(world,id)){
   const days=world.day-(pair.warStart??world.day);if(days<60||world.day-(pair.lastOffer??-999)<120)continue;
@@ -89,10 +90,9 @@ export function diplomacyDrift(world){
 export function runAI(world){world.aiLog??=[];for(const id of Object.keys(world.countries)){
  if(humanControlled(world,id))continue;const c=world.countries[id];if(c.territory===0)continue;
  const plan=planAI(world,id);if(!plan)continue;const cadence=(hashId(id)>>>3)%4===(world.day/7)%4;
- if(plan.action==='expand'){const atWar=warsOf(world,id).length>0,eager=atWar||rand(world)<personality(world,id).aggression*.22;if(eager){world.aiLog.push({day:world.day,...plan});const army=world.armies.find(a=>a.id===plan.army);for(const a of world.armies.filter(x=>x.country===id&&x.cell===army.cell&&!x.order&&x.strength>25))try{order(world,a.id,'attack',plan.target);}catch{}if(!atWar)world.events.push({day:world.day,type:'warning',a:id,b:world.cells[plan.target].controller,reasons:plan.reasons});}}
+ if(plan.action==='expand'){const atWar=warsOf(world,id).length>0,eager=atWar||rand(world)<personality(world,id).aggression*.06;if(eager){world.aiLog.push({day:world.day,...plan});const army=world.armies.find(a=>a.id===plan.army);for(const a of world.armies.filter(x=>x.country===id&&x.cell===army.cell&&!x.order&&x.strength>.3))try{order(world,a.id,'attack',plan.target);}catch{}if(!atWar)world.events.push({day:world.day,type:'warning',a:id,b:world.cells[plan.target].controller,reasons:plan.reasons});}}
  else world.aiLog.push({day:world.day,...plan});
- if(plan.action==='recruit'&&plan.target&&!world.armies.some(a=>a.country===id)){try{recruit(world,id,'infantry',plan.target);}catch{}}
- else if(cadence)recruitPlan(world,id);
+ if(cadence||plan.action==='recruit')recruitPlan(world,id);
  if(plan.action==='cooperate'&&plan.partner&&(c.researchPoints??0)>10&&!humanControlled(world,plan.partner)&&rand(world)<.3)try{treaty(world,id,plan.partner,'trade');}catch{}
  if(world.day%28===(hashId(id)%4)*7){considerPeace(world,id);considerAlliances(world,id);considerSanctions(world,id);}
  }world.aiLog=world.aiLog.slice(-120);}

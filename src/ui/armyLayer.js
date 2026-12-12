@@ -6,6 +6,7 @@ import {atlasById,mapToScreen,withCountry} from './worldMap.js?u7';
 import {stance,findPath} from '../sim/army.js?u7';
 import {ISO2} from '../data/iso2.js?u7';
 import {ease,rr,alpha,icon} from './fx.js?u7';
+import {fmtK} from '../sim/military.js?u7';
 
 const STANCE_COLOR={own:'#5fe3ea',ally:'#7aa8ff',war:'#ff5d7e',neutral:'#e3bc82'};
 export const stanceColor=s=>STANCE_COLOR[s]??'#e3bc82';
@@ -21,16 +22,19 @@ export function flagImage(id,name=''){if(flags.has(id))return flags.get(id);cons
   else{const g=x.createLinearGradient(0,0,S,S);g.addColorStop(0,`hsl(${h} 55% 46%)`);g.addColorStop(1,`hsl(${(h+40)%360} 50% 26%)`);x.fillStyle=g;x.fillRect(0,0,S,S);x.fillStyle=`hsl(${(h+180)%360} 60% 70% / .35)`;x.beginPath();x.moveTo(0,S*.62);x.lineTo(S,S*.38);x.lineTo(S,S*.58);x.lineTo(0,S*.82);x.fill();x.fillStyle='#f6f2e8';x.font=`700 ${S*.36}px Oxanium,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText((a2??name.slice(0,2)).toUpperCase(),S/2,S/2+2);}
   flags.set(id,c);return c;}
 
-const fmt=n=>n>=1000?`${(n/1000).toFixed(n>=1e4?0:1)}k`:`${Math.round(n)}`;
+const fmt=fmtK;
 
 // Agrupa los ejércitos visibles en fichas con posición en el mapa.
 export function computeBalls(world,{view,zoom,pan,selected}){const groups=new Map(),me=world.player;
   for(const a of world.armies){const moving=a.order?.kind==='march'&&a.order.path?.length,next=moving?a.order.path[0]:null,key=moving?`${a.country}|${a.cell}>${next}`:`${a.country}|${a.cell}`;let g=groups.get(key);if(!g){g={key,country:a.country,cell:a.cell,next,travel:0,units:[],strength:0,path:moving?a.order.path:null,target:moving?a.order.target:null};groups.set(key,g);}g.units.push(a);g.strength+=a.strength;g.travel=Math.max(g.travel,a.travel??0);}
   const out=[],perCell=new Map();
   for(const g of groups.values()){const st=me?stance(world,me,g.country):'neutral';const sel=world.cells[selected]?.controller;const visible=g.country===me||st==='war'||(st==='ally'&&zoom>=1.6)||zoom>=2.6||g.country===sel;if(!visible)continue;const a=atlasById.get(g.cell)?.anchor;if(!a)continue;let mx=a[0],my=a[1];if(g.next){const b=atlasById.get(g.next)?.anchor;if(b){const t=Math.min(1,g.travel);mx=a[0]+(b[0]-a[0])*t;my=a[1]+(b[1]-a[1])*t;}}
-    const p=mapToScreen(mx,my,view,zoom,pan);if(p.x<view.x-60||p.x>view.x+view.w+60||p.y<view.y-60||p.y>view.y+view.h+60)continue;const n=perCell.get(g.cell)??0;perCell.set(g.cell,n+1);const zs=Math.max(.9,Math.min(1.45,.82+zoom*.05));const r=Math.max(11,Math.min(34,9+Math.sqrt(g.strength)*.75))*zs*(g.country===me||st==='war'?1:.8);if(!g.next&&n){const ang=n*2.3;p.x+=Math.cos(ang)*r*1.5;p.y+=Math.sin(ang)*r*1.5;}
+    const p=mapToScreen(mx,my,view,zoom,pan);if(p.x<view.x-60||p.x>view.x+view.w+60||p.y<view.y-60||p.y>view.y+view.h+60)continue;const n=perCell.get(g.cell)??0;perCell.set(g.cell,n+1);const zs=Math.max(.9,Math.min(1.45,.82+zoom*.05));const r=Math.max(10,Math.min(40,8+2.3*Math.pow(Math.max(g.strength,.05),.35)))*zs*(g.country===me||st==='war'?1:.82);if(!g.next&&n){const ang=n*2.3;p.x+=Math.cos(ang)*r*1.5;p.y+=Math.sin(ang)*r*1.5;}
     const nextCtrl=g.next?world.cells[g.next]?.controller:null,combat=!!g.next&&me&&stance(world,g.country,nextCtrl)==='war'||(world.cells[g.cell]?.controller!==g.country&&stance(world,g.country,world.cells[g.cell]?.controller)==='war');
-    out.push({...g,x:p.x,y:p.y-r*.2,r,stance:g.country===me?'own':st,combat,intruding:me&&g.country===me&&stance(world,me,world.cells[g.cell]?.controller)==='neutral'});}
+    let dir=null;if(g.next){const b=atlasById.get(g.next)?.anchor;if(b){const q=mapToScreen(b[0],b[1],view,zoom,pan),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;dir={x:dx/d,y:dy/d};}}
+    out.push({...g,dir,x:p.x,y:p.y-r*.2,r,stance:g.country===me?'own':st,combat,intruding:me&&g.country===me&&stance(world,me,world.cells[g.cell]?.controller)==='neutral'});}
+  // Recolocación: separa las fichas que se solapan para que todas se vean.
+  for(let it=0;it<4;it++)for(let i=0;i<out.length;i++)for(let j=i+1;j<out.length;j++){const a=out[i],b=out[j],dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r+5;if(Math.abs(dx)>min||Math.abs(dy)>min)continue;const d=Math.hypot(dx,dy)||.01;if(d>=min)continue;const wa=a.next?.15:a.country===me?.35:1,wb=b.next?.15:b.country===me?.35:1,push=(min-d)/(wa+wb),ux=dx/d,uy=dy/d;a.x-=ux*push*wa;a.y-=uy*push*wa;b.x+=ux*push*wb;b.y+=uy*push*wb;}
   return out.sort((a,b)=>(a.country===me)-(b.country===me)||a.r-b.r);}
 
 // Posición suavizada por ficha para que el movimiento sea fluido entre días.
@@ -48,6 +52,7 @@ export function drawBall(ctx,b,now,{highlight=false,ghost=false,fancy=true,name=
   ctx.strokeStyle=col;ctx.lineWidth=highlight?3.5:2.6;ctx.beginPath();ctx.arc(x,y,r+1.3,0,7);ctx.stroke();
   ballExtras(ctx,b,now,col,r,x,y);ctx.restore();}
 function ballExtras(ctx,b,now,col,r,x,y,spriteDone=false){ctx.save();
+  if(b.next&&b.dir){for(let i=0;i<5;i++){const t=((now/240)+i/5)%1,dd=r+6+t*26;ctx.fillStyle=alpha(col,.55*(1-t));ctx.beginPath();ctx.arc(x-b.dir.x*dd,y-b.dir.y*dd,2.6*(1-t)+.8,0,7);ctx.fill();}}
   if(b.next){ctx.strokeStyle=alpha(col,.5);ctx.lineWidth=1.5;ctx.setLineDash([3,4]);ctx.lineDashOffset=-now/40;ctx.beginPath();ctx.arc(x,y,r+6,0,7);ctx.stroke();ctx.setLineDash([]);}
   if(!spriteDone){const label=fmt(b.strength);ctx.font='700 11px Oxanium,sans-serif';const lw=ctx.measureText(label).width+14;rr(ctx,x-lw/2,y+r-2,lw,17,8.5);ctx.fillStyle='#0a1222ee';ctx.fill();ctx.strokeStyle=alpha(col,.8);ctx.lineWidth=1;ctx.stroke();ctx.fillStyle='#f0f2ff';ctx.textAlign='center';ctx.fillText(label,x,y+r+10.5);ctx.textAlign='left';
   if(b.units.length>1){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x+r*.78,y-r*.78,8,0,7);ctx.fill();ctx.fillStyle='#0a1222';ctx.font='700 9px Oxanium,sans-serif';ctx.textAlign='center';ctx.fillText(String(b.units.length),x+r*.78,y-r*.78+3.2);ctx.textAlign='left';}}

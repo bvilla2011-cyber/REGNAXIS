@@ -18,3 +18,9 @@ El PIB y la población jugables actuales se generan de forma sintética para pro
 ## Ampliación de noviembre de 2026
 
 Los bloques, reglas de equilibrio, tratados, iconos de flota en Canvas, textos, simulación y sucesiones de esta versión son implementaciones originales. La lista UE es un dato de escenario basado en identificadores UN M49 y puede editarse; no se usa para inferir la postura real de gobiernos. El PIB, la población y los líderes que se muestran son sintéticos, no estadísticas Banco Mundial, FMI u ONU ni nombres de mandatarios reales. No se han incorporado recursos de terceros nuevos a los ya atribuidos arriba.
+
+## Datos de países
+- Población y PIB (USD corrientes, último año disponible hasta 2025): Banco Mundial, vía los conjuntos abiertos `datasets/population` y `datasets/gdp` (Open Data Commons PDDL).
+- Personal de las fuerzas armadas (indicador MS.MIL.TOTL.P1, 2020): Banco Mundial a partir de IISS *The Military Balance*.
+- Gasto militar en % del PIB (indicador MS.MIL.XPND.GD.ZS, 2023): Banco Mundial a partir de SIPRI.
+- Taiwán: PIB de DGBAS y efectivos de IISS. Los huecos se rellenan con estimaciones marcadas en `src/data/realData.js`.
