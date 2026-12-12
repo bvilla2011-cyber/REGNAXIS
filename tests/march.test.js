@@ -38,3 +38,22 @@ test('con la guerra declarada las tropas conquistan el destino', () => {
   for(let i=0;i<220&&w.cells['620'].controller!=='724';i++)advance(w,1);
   assert.equal(w.cells['620'].controller,'724');
 });
+
+test('las fuerzas iniciales usan datos reales: España supera a Libia', async () => {
+  const {troops,qualityTarget}=await import('../src/sim/military.js');
+  const w=newWorld('724',{seed:3});
+  assert.ok(troops(w,'724')>troops(w,'434'),'España tiene más soldados que Libia');
+  assert.ok(Math.abs(troops(w,'724')-199)<1,'España ≈ 199.000 efectivos (IISS)');
+  assert.ok(troops(w,'840')>troops(w,'724')*5,'EE. UU. muy por encima de España');
+  assert.ok(w.countries['840'].gdp>w.countries['724'].gdp*10,'PIB real de EE. UU.');
+  assert.ok(qualityTarget(w,'840')>qualityTarget(w,'356'),'EE. UU. mejor equipado por soldado que India');
+});
+
+test('reclutar cuesta dinero, tarda y se suma a la ficha del país', async () => {
+  const {recruitTroops,recruitCostPerK,troops}=await import('../src/sim/military.js');
+  const w=newWorld('724',{seed:3}),c=w.countries['724'],before=troops(w,'724'),cost=10*recruitCostPerK(w,'724'),money=c.treasury;
+  recruitTroops(w,'724',10,'724');assert.ok(Math.abs(c.treasury-(money-cost))<1e-6);
+  assert.equal(troops(w,'724'),before);advance(w,21);
+  assert.ok(troops(w,'724')>before+9,'los reclutas se incorporan');
+  assert.equal(w.armies.filter(a=>a.country==='724'&&a.cell==='724'&&!a.order).length,1,'una sola ficha');
+});

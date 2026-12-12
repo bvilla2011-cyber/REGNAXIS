@@ -1,6 +1,7 @@
 import {clamp,recalculate} from './world.js?u7';
 import {DEFAULT_BUDGET,BUDGET_KEYS} from '../data/politicsData.js?u7';
 import {foesOf} from './diplomacy.js?u7';
+import {upkeepPerK,qualityTarget} from './military.js?u7';
 
 // Modelo macro diario: presupuesto por partidas, deuda con intereses, crecimiento,
 // desempleo (Okun) e inflación. Las leyes, ministros y acontecimientos entran por gov.fx.
@@ -22,5 +23,7 @@ export function economyDay(world){recalculate(world);const pointsBy=new Map(),ar
   const natural=clamp(.065+(fx.unemp??0),.015,.3);c.unemployment=clamp((c.unemployment??natural)+((natural-1.8*(growth-.02))-(c.unemployment??natural))/120,.01,.45);
   for(const point of pointsBy.get(id)??[]){point.gdp=Math.max(0,point.gdp*(1+growth/365));point.population=Math.max(0,point.population*(1+(.007+(b.social-.08)*.002)/365));if(c.treasury<-gdp*1.2)point.productivity=clamp((point.productivity??1)-.0001,.2,2);}
   const militaryDaily=b.military*gdp/365;let budgetLeft=militaryDaily;
-  for(const army of armiesBy.get(id)??[]){const upkeep=army.strength*world.rules.maintenanceRate;let paid=true;if(budgetLeft>=upkeep)budgetLeft-=upkeep;else if(c.treasury>=upkeep-budgetLeft){c.treasury-=upkeep-budgetLeft;budgetLeft=0;}else paid=false;const funding=clamp(b.military/.08,0,1);army.equipment=clamp((army.equipment??1)-world.rules.annualEquipmentDecay/365*(1-funding*.85)-(paid?0:.0015),0,1);if(!paid)army.morale=clamp((army.morale??75)-.15,0,100);else if(fx.morale)army.morale=clamp((army.morale??75)+fx.morale*.002,0,100);}
+  const mine=armiesBy.get(id)??[],total=mine.reduce((s,a)=>s+a.strength,0),upkeep=total*upkeepPerK(c)/365,over=Math.max(0,upkeep-budgetLeft);let paid=true;if(over){if(c.treasury>-gdp*1.5)c.treasury-=over;else paid=false;}c.militaryUpkeep=upkeep*365;
+  const target=qualityTarget(world,id,total);c.quality=clamp((c.quality??target)+(target-(c.quality??target))/240,.3,2.5);
+  for(const army of mine){army.equipment=c.quality;if(!paid){army.morale=clamp((army.morale??75)-.15,0,100);army.strength*=.9995;}else{army.morale=clamp((army.morale??75)+((fx.morale??0)*.002)+(78-(army.morale??75))*.01,0,100);}}
  }recalculate(world);}

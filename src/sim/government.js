@@ -244,7 +244,7 @@ export function requestBailout(world,id){const c=world.countries[id],g=c.gov;if(
 // ---- Gobierno de la IA (misma simulación, decisiones automáticas) ----
 function aiDomestic(world,id){
   const c=world.countries[id],g=c.gov,leader=partyById(g,g.leaderParty),i=g.ind,b=c.budget,ratio=c.treasury/Math.max(c.gdp,1);
-  const balance=b.tax-BUDGET_KEYS.reduce((s,k)=>s+b[k],0)-(g.fx.upkeep??0);if((ratio<.1||balance<0)&&b.tax<.45)b.tax=+(b.tax+.01).toFixed(2);else if(ratio>.8&&balance>.04&&b.tax>.2)b.tax=+(b.tax-.01).toFixed(2);if(ratio<-.2&&b.social>.05)b.social=+(b.social-.01).toFixed(2);
+  const balance=b.tax-BUDGET_KEYS.reduce((s,k)=>s+b[k],0)-(g.fx.upkeep??0);if((ratio<0||balance<-.03)&&b.tax<.45)b.tax=+(b.tax+.01).toFixed(2);else if(ratio>.15&&balance>-.01&&b.tax>.15)b.tax=+(b.tax-.01).toFixed(2);if(ratio<-.2&&b.social>.05)b.social=+(b.social-.01).toFixed(2);
   if(warState(world,id)&&b.military<.09)b.military=+(b.military+.01).toFixed(2);else if(!warState(world,id)&&b.military>.05&&leader&&leader.econ<.3)b.military=+(b.military-.01).toFixed(2);
   if(i.qol<45&&ratio>0&&b.health<.08)b.health=+(b.health+.01).toFixed(2);
   if(i.protest>55&&!g.emergency&&rand(world)<.3){g.emergency={since:world.day,until:world.day+90};refreshFx(world,id);}

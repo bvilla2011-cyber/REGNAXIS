@@ -28,3 +28,10 @@ Estado al 12 de diciembre de 2026. Una fase solo figura como hecha si tiene prue
 - Zoom hasta 18× centrado en el cursor o en el pellizco; doble clic para acercar; mar vectorial nítido al acercar.
 - Tarjeta de decisiones rediseñada: icono de categoría, cuenta atrás circular, opciones con letra y efectos en etiquetas de color.
 - Acabado de juego: esquinas cortadas tipo HUD, viñeta y nubes sobre el mapa, pantalla completa al tocar en móvil, aviso para girar el dispositivo y sin menú contextual.
+
+## Economía y ejército con datos reales (diciembre 2026)
+- PIB y población reales de 240 países y territorios (Banco Mundial); el PIB se mide en miles de millones de USD y el tesoro en dinero real.
+- Cada país empieza con sus efectivos reales (IISS) en una ficha con bandera y su gasto militar real (SIPRI).
+- Modelo militar propio: mantener un soldado cuesta 1,5 veces el PIB por habitante al año; lo que sobra del presupuesto de defensa mejora la calidad del equipo; reclutar tarda 20 días y se encarece al acercarse al 1,5 % de la población.
+- Presupuestos iniciales equilibrados y política fiscal de la IA con objetivo de tesoro razonable.
+- Fichas que se separan solas cuando se solapan, estelas al marchar y opción de mover solo la mitad de una ficha.
