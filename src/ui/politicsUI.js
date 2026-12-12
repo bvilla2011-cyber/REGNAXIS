@@ -2,13 +2,14 @@
 // elecciones, tarjeta de acontecimientos y elección de partido.
 import {INDICATOR_LABELS,REGIME_LABELS,PORTFOLIOS,LAWS,parliamentSupport,partyById,lawVotes,proposeLaw,replaceMinister,proposePact,pactDemand,negotiate,declareEmergency,callSnapElection,censureMotion,requestBailout,setCampaignFocus,campaignRally,CAMPAIGN_FOCUS,canCommand,setupHuman,personName,TERM_DAYS} from '../sim/government.js?u5';
 import {FAMILIES} from '../data/politicsData.js?u5';
+import {rr} from './fx.js?u6';
 import {resolveEvent,TEMPLATES} from '../sim/events.js?u5';
 
 export function createPoliticsUI(api){
   const {ctx,text,panel,button,C,notify,hit}=api;const ui={tab:'summary',lawPage:0,party:null,cand:{},collapsed:false,eventIndex:0,result:null,resultUntil:0,setup:null};
   const pct=v=>`${(v*100).toFixed(1)} %`;
   function wrap(value,x,y,maxW,size=13,color=C.muted,lh=18,maxLines=6,weight=600){ctx.font=`${weight>=700?700:600} ${size}px "Space Grotesk",system-ui`;const words=String(value).split(/\s+/);let line='',lines=[];for(const w of words){const test=line?line+' '+w:w;if(ctx.measureText(test).width>maxW&&line){lines.push(line);line=w;}else line=test;}if(line)lines.push(line);if(lines.length>maxLines){lines=lines.slice(0,maxLines);lines[maxLines-1]=lines[maxLines-1].replace(/.{0,3}$/,'…');}lines.forEach((l,i)=>text(l,x,y+i*lh,size,color,weight));return lines.length*lh;}
-  function bar(x,y,w,value,color,max=100){ctx.fillStyle='#24314d';ctx.fillRect(x,y,w,5);ctx.fillStyle=color;ctx.fillRect(x,y,w*Math.max(0,Math.min(1,value/max)),5);}
+  function bar(x,y,w,value,color,max=100){const f=Math.max(0,Math.min(1,value/max));ctx.fillStyle='#22304d';rr(ctx,x,y,w,6,3);ctx.fill();if(f>0){const g=ctx.createLinearGradient(x,0,x+w*f,0);g.addColorStop(0,color+'88');g.addColorStop(1,color);ctx.fillStyle=g;rr(ctx,x,y,Math.max(6,w*f),6,3);ctx.fill();}}
   const tone=(key,v)=>{const bad=['corr','unemp','infl','ineq','protest'].includes(key);const norm=key==='unemp'?v/0.2:key==='infl'?v/0.1:key==='growth'?.5+v/0.08:key==='parliament'?v:v/100;const good=bad?1-norm:norm;return good>.6?C.cyan:good>.4?C.gold:C.red;};
   function indicators(world,id){const c=world.countries[id],g=c.gov,i=g.ind;return [['popularity',i.popularity],['trust',i.trust],['stab',c.stability??0],['corr',i.corr],['parliament',parliamentSupport(g)],['unemp',c.unemployment??i.unemp],['infl',c.inflation??0],['growth',c.growth??0],['qol',i.qol],['sec',i.sec],['ineq',i.ineq],['unions',i.unions],['business',i.business],['protest',i.protest]];}
   const fmtInd=(k,v)=>['unemp','infl','growth'].includes(k)?pct(v):k==='parliament'?`${(v*100).toFixed(0)} %`:v.toFixed(0);
