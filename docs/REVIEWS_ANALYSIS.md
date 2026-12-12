@@ -35,3 +35,19 @@ Se volvió a consultar la guía oficial y las fichas regionales de App Store. GB
 | HUD poco legible | Usuario actual | Jerarquía, saldo, velocidad, fecha y noticias con mayor contraste. |
 | Pantalla negra/audio tras cerrar en iPhone | Reseña ES accesible | Reanudación segura del bucle y suspensión de audio con `visibilitychange`. |
 | Datos de armamento desactualizados | Reseña ES accesible | Parámetros visibles y editables; no presentar cifras sintéticas como reales. |
+
+## Revisión de diciembre de 2026 (orientación presidencial)
+
+Fuentes consultadas: ficha de Steam (≈84-86 % de reseñas positivas), reseñas mejor valoradas de la comunidad de Steam, resumen de reseñas en wasdland, Metacritic (usuarios), App Store US y fandom wiki (ideologías). Reddit y Google Play no devolvieron contenido utilizable con las herramientas disponibles; no se citan.
+
+| Lo que gusta | Lo que frustra o falta | Respuesta de REGNAXIS |
+|---|---|---|
+| Fácil de aprender, rápido, mapa limpio | La diplomacia se reduce a elegir a qué vecino abusar | Relaciones con afinidad, comercio, alianzas por amenaza común, sanciones y propuestas de paz. |
+| La IA agresiva da tensión | La IA repite lo mismo en cada partida y se percibe aleatoria u opaca | Semilla distinta por partida, personalidad por país y diario de la IA con razones. |
+| Sistema de ideologías ingenioso | Piden partidos dentro de un país y guerras civiles; más ideología | Partidos, parlamento, coaliciones, golpes, revoluciones, transición democrática. |
+| — | Todo es guerra; el final de partida es largo y repetitivo | Política interior y acontecimientos dan objetivos sin conquistar; elecciones y legislaturas como metas. |
+| — | Alianzas iniciales (OTAN/UE) que arrastran a todo un continente | La defensa colectiva de la UE se mantiene pero es configurable y el resto de alianzas nace de amenazas reales. |
+| — | Dinero que desaparece sin saber por qué | Presupuesto por partidas, intereses de deuda, coste anual de leyes y balance diario visibles. |
+| — | Más control económico (impuestos, gasto, inflación, deuda) | Siete partidas presupuestarias, deuda con intereses, rescate internacional con austeridad. |
+| — | Guardados perdidos y ajustes que se reinician | Autoguardado, ranuras y ajustes persistentes. |
+| — | Pocas formas de paz y de ceder territorio | Paz con reparaciones, referéndums de independencia y autonomía para territorios ocupados. |

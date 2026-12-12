@@ -17,3 +17,22 @@ Estado inicial: commit `21c6d201`, respaldado por etiqueta git local `backup-bef
 | Publicación | GitHub Pages desde archivos fuente; 9 tests | Conservar Pages; añadir PWA y workflows sin borrar configuración. |
 
 Los archivos revisados incluyen todos los módulos en `src`, tests, scripts, assets, README, GDD, créditos, index y paquete. El objetivo completo requiere iteraciones posteriores: la auditoría no convierte propuestas del GDD en funcionalidades existentes.
+
+## Auditoría de diciembre de 2026 (antes de la ampliación presidencial)
+
+Base: commit `e2098e5`. Todos los módulos de `src`, los 25 tests, scripts, PWA y documentación revisados. Tests en verde antes de tocar nada.
+
+| Hallazgo | Evidencia medida | Corrección |
+|---|---|---|
+| **Mundo inmóvil** | 10 años simulados sin una sola guerra; 240 ejércitos idénticos (uno por país). La IA solo atacaba con `fuerza > 1,35 × defensa` y ambos lados tenían 100. | Nueva IA estratégica con personalidad, reclutamiento según PIB, amenaza y presupuesto, reivindicaciones, oportunismo, paz, alianzas y sanciones. |
+| La IA nunca firmaba la paz | `peace()` solo era accesible para el jugador: las guerras de IA eran eternas. | Cansancio de guerra, propuestas de paz entre IA y al jugador (acontecimiento). |
+| Todas las partidas eran idénticas | Semilla fija `1` en `newWorld`. | Semilla aleatoria por partida y generador determinista guardado (`world.rng`). |
+| Relaciones planas | Todas las fronteras bajaban a 28 y se quedaban ahí. | Afinidad por régimen, ideología, comercio, alianzas, ocupación y rivalidad histórica. |
+| Elecciones decorativas | Cada 1.460 días solo se renombraba al líder. | Sistema electoral completo con partidos, D'Hondt, coaliciones y oposición. |
+| Crecimiento ilimitado de memoria | `world.events` nunca se recortaba y el perfil filtraba todo el historial cada día. | Recorte a 400 eventos y contadores incrementales. |
+| Coste por día cuadrático | Órdenes de ejército O(n²), economía filtraba todos los puntos por país, victoria filtraba ejércitos por país. | Agrupación por país y caché de índices de guerra; ~8 ms por día con todos los sistemas activos. |
+| Arcas de la IA en quiebra | Con los sistemas nuevos el tesoro mediano caía a negativo en 7 años. | Mantenimiento cubierto por la partida de defensa, ejército sostenible según presupuesto e IA fiscal. |
+| `peace()` fallaba con tesoro negativo | Comparaba reparaciones 0 con un tesoro < 0. | Solo se valida con reparaciones > 0. |
+| Guardado único sin continuidad | Una ranura, sin autoguardado. | Ranuras con gzip, autoguardado cada 30 días y al cerrar, botón CONTINUAR y migración de partidas antiguas. |
+
+Limitaciones que siguen abiertas tras esta iteración: cada país sigue siendo una única célula (no hay provincias internas), la economía sigue siendo sintética y la traducción inglesa no cubre los textos nuevos.

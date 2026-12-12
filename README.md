@@ -18,6 +18,12 @@ Los valores de PIB y población son **provisionales y sintéticos**; no represen
 
 El motor usa Canvas 2D propio con un mapa precalculado para mantener el renderizado ligero. La arquitectura modular separa la simulación de la presentación.
 
+## Simulador presidencial (diciembre de 2026)
+
+Al elegir país eliges también **tu partido** (o fundas uno) y si empiezas **en el poder** o **en campaña**. El panel **GOBIERNO** (tecla G) reúne indicadores (popularidad, confianza, estabilidad, corrupción, apoyo parlamentario, desempleo, inflación, crecimiento, calidad de vida, seguridad, desigualdad, sindicatos, patronal y protestas), gabinete, 25 leyes con votación, parlamento con pactos y mociones de censura, y elecciones con encuestas, campaña y debate.
+
+Los **acontecimientos** (61 plantillas, más de 2.000 variantes) aparecen según el estado real del país en una tarjeta plegable que no detiene el mundo. Cada opción tiene consecuencias medibles, a veces diferidas. Los países de la IA viven los mismos acontecimientos, elecciones, golpes y revoluciones. Si pierdes unas elecciones pasas a la oposición. Hay autoguardado cada 30 días y botón CONTINUAR. Detalles en [ROADMAP](docs/ROADMAP.md) y [AUDIT](docs/AUDIT.md).
+
 ## Actualización geopolítica de noviembre de 2026
 
 El simulador conserva la arquitectura Canvas existente. Las relaciones de la UE empiezan con afinidad y defensa mutua; una agresión provoca condena y una respuesta de sus socios. La IA exige tensión, fuerza y utilidad antes de abrir un frente. Los tratados comerciales abren rutas bilaterales que aportan ingresos y se suspenden durante guerra, embargo o bloqueo naval.
@@ -32,4 +38,4 @@ El multijugador online requiere un backend con autoridad de sala y validación d
 
 ### Verificación y límites
 
-`npm test` cubre economía, anexión, UE, comercio, IA, investigación, entrenamiento, marina, editor, scripts, repeticiones y turnos locales. La cartografía Natural Earth y los indicadores sintéticos se distinguen en pantalla. No se han importado cifras oficiales 2026 ni escenarios históricos con fronteras contrastadas. La ocupación cambia puntos dentro de cada país, pero el contorno visual sigue basado en países; los cercos poligonales, worker de simulación, salas privadas y equivalencia mecánica completa permanecen pendientes.
+`npm test` (37 pruebas) cubre presidencia, elecciones, leyes, acontecimientos, guardado, mundo vivo, economía, anexión, UE, comercio, IA, investigación, entrenamiento, marina, editor, scripts, repeticiones y turnos locales. La cartografía Natural Earth y los indicadores sintéticos se distinguen en pantalla. No se han importado cifras oficiales 2026 ni escenarios históricos con fronteras contrastadas. La ocupación cambia puntos dentro de cada país, pero el contorno visual sigue basado en países; los cercos poligonales, worker de simulación, salas privadas y equivalencia mecánica completa permanecen pendientes.

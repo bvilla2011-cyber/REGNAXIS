@@ -3,6 +3,8 @@ import atlas from './world-countries.json?map-v2' with {type:'json'};
 import {createWorld} from '../sim/world.js?u2';
 import {recordFrame} from '../core/timeline.js?u2';
 import {initializePolitics} from '../sim/politics.js?u2';
+import {initAllGovernments} from '../sim/government.js?u5';
+import {DEFAULT_BUDGET} from './politicsData.js?u5';
 
 export const countries=atlas.filter(country=>country.id!=='010');
 export const byId=new Map(countries.map(country=>[country.id,country]));
@@ -16,16 +18,16 @@ const coasts=new Set('012 032 036 050 076 124 152 156 170 196 203 208 246 250 27
 for(const country of countries){if(country.neighbors.some(id=>byId.has(id)))continue;const nearest=countries.filter(other=>other.id!==country.id).sort((a,b)=>distance(country,a)-distance(country,b)).slice(0,2);seaLinks.set(country.id,nearest.map(item=>item.id));}
 for(const country of countries){if(!coasts.has(country.id))continue;const nearest=countries.filter(other=>coasts.has(other.id)&&other.id!==country.id&&!country.neighbors.includes(other.id)).sort((a,b)=>distance(country,a)-distance(country,b)).slice(0,2);seaLinks.set(country.id,[...new Set([...(seaLinks.get(country.id)??[]),...nearest.map(c=>c.id)])]);}
 
-export function newWorld(playerId){
+export function newWorld(playerId,{seed=1}={}){
   if(playerId!==null&&!byId.has(playerId))throw Error('País no disponible');
   const states={},cells={},points=[];
   for(const c of countries){const area=landArea(c),seed=[...c.id].reduce((sum,char)=>sum+char.charCodeAt(0),0),gdp=Math.round(60+Math.sqrt(area)*19+seed%90),population=Math.round((.25+Math.sqrt(area)*.17+seed%11*.08)*1e6);
-    states[c.id]={name:c.name,treasury:Math.round(420+gdp*.9),budget:{tax:.25,research:.02,military:.05,social:.08}};
+    states[c.id]={name:c.name,treasury:Math.round(420+gdp*.9),budget:{...DEFAULT_BUDGET}};
     cells[c.id]={controller:c.id,neighbors:[...new Set([...c.neighbors.filter(id=>byId.has(id)),...(seaLinks.get(c.id)??[])])],seaRoutes:seaLinks.get(c.id)??[],area:Math.max(.05,Math.sqrt(area)/20),resistance:.12};
     pointLocations(c).forEach(([x,y],i)=>points.push({id:`p-${c.id}-${i}`,cell:c.id,controller:c.id,x,y,gdp:gdp/4,population:population/4,resource:['industry','food','energy','services'][i]}));
   }
   // Links are bidirectional. These sea links let isolated islands take part in the prototype.
   for(const [id,cell] of Object.entries(cells))for(const neighbor of cell.neighbors)if(!cells[neighbor].neighbors.includes(id)){cells[neighbor].neighbors.push(id);cells[neighbor].seaRoutes.push(id);}
   const armies=playerId?[{id:'u-player',country:playerId,cell:playerId,type:'infantry',strength:100,morale:80,equipment:1}]:[];
-  const world=createWorld({countries:states,cells,points,armies});world.player=playerId;world.fleets=[];initializeBlocs(world);initializePolitics(world);world.dataStatus='provisional-synthetic-economy';recordFrame(world,true);return world;
+  const world=createWorld({countries:states,cells,points,armies,seed});world.player=playerId;world.fleets=[];initializeBlocs(world);initializePolitics(world);initAllGovernments(world);world.dataStatus='provisional-synthetic-economy';recordFrame(world,true);return world;
 }
