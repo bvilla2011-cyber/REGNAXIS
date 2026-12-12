@@ -19,3 +19,12 @@ Estado al 12 de diciembre de 2026. Una fase solo figura como hecha si tiene prue
 - HUD con indicadores animados que parpadean en rojo cuando algo va mal; barra de herramientas con iconos y descripciones al pasar el ratón.
 - Tutorial interactivo de 7 pasos en la primera partida (repetible desde el menú ☰) y ficha del país bajo el cursor.
 - Menú principal animado: rutas entre capitales, partículas y título con brillo.
+
+## Ejércitos y sensación de juego (diciembre 2026)
+- Ejércitos como fichas redondas con la bandera del país (emoji de bandera o emblema propio si el dispositivo no las tiene); el tamaño crece con la fuerza total y se ve un rebote al reclutar.
+- Arrastrar y soltar: las tropas recorren cualquier país. En territorio propio o aliado no sufren; en país neutral son intrusas (bajas diarias, peor relación y guerra si persisten); con guerra declarada conquistan. Atacar exige declarar la guerra en Diplomacia (botón con confirmación).
+- Vista previa de ruta coloreada según quién controla cada país y ficha con la acción antes de soltar.
+- Efectos: destello y ondas al conquistar o perder territorio, chispas en combate, humo al perder un ejército, pancartas de guerra y paz con temblor de pantalla y sonidos sintetizados.
+- Zoom hasta 18× centrado en el cursor o en el pellizco; doble clic para acercar; mar vectorial nítido al acercar.
+- Tarjeta de decisiones rediseñada: icono de categoría, cuenta atrás circular, opciones con letra y efectos en etiquetas de color.
+- Acabado de juego: esquinas cortadas tipo HUD, viñeta y nubes sobre el mapa, pantalla completa al tocar en móvil, aviso para girar el dispositivo y sin menú contextual.

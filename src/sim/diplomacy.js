@@ -1,6 +1,6 @@
-import {sameBloc} from '../data/blocs.js?u2';
-import {openTradeRoute} from './trade.js?u2';
-import {clamp} from './world.js?u2';
+import {sameBloc} from '../data/blocs.js?u7';
+import {openTradeRoute} from './trade.js?u7';
+import {clamp} from './world.js?u7';
 export const TREATIES=Object.freeze({alliance:30,truce:8,nonAggression:12,trade:10,militaryAccess:15,defense:25,protectorate:50,vassalage:60,embargo:8,sanctions:12});
 const warCache=new WeakMap();
 // Índice de guerras activas por país, recalculado solo cuando cambia alguna guerra.
